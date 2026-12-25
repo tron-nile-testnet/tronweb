@@ -1,26 +1,13 @@
 /**
  * FN_DSA_512 (Falcon-512, Round 3) — stateless crypto module.
  *
- * Wire/interop contract, verified byte-for-byte against java-tron — end to
- * end on Nile, and pinned by the transactions a PQ-enabled node accepted in
- * test/fixtures/pq-onchain-transactions.json:
- *
- * - On-chain public key = 896 bytes: the raw `h`, WITHOUT the 1-byte NIST
- *   framing header. noble keeps the header (897 bytes, pk[0]=0x09); it must
- *   be stripped before hashing or transmitting — hashing 897 bytes derives a
- *   different, unspendable address.
- * - Private key (persisted, wallet-cli compatible) = 2176 bytes: f‖g‖F (1280,
- *   the BouncyCastle getEncoded form) followed by h (896). noble's secret key
- *   is 1281 bytes with a 0x59 header.
- * - Signature = 0x39 ‖ nonce[40] ‖ compressed s2 (variable). The node
- *   enforces total length in [617, 667]; signing retries until it fits.
- * - Seed = 48 bytes, fed directly to SHAKE256 (no DRBG expansion), matching
- *   BouncyCastle's FalconKeyPairGenerator + FixedSecureRandom as used by
- *   wallet-cli. Both libraries assert byte-equality against the same round-3
- *   KAT seed→key vectors, but java-tron marks Falcon keygen (FFT-based) as
- *   NOT bit-stable across platforms and tells operators to persist the
- *   expanded key, never the seed (PQSchemeRegistry.seedDeterministic =
- *   false). Treat the seed as a derivation input: persist `privateKey`.
+ * - On-chain public key (896 bytes): strip the framing byte from the
+ *   897-byte noble public key before hashing or transmitting it.
+ * - Persisted private key (2176 bytes): f‖g‖F (1280 bytes) followed by h
+ *   (896 bytes). The noble secret key includes a 0x59 header.
+ * - Signature (617–667 bytes): 0x39 ‖ nonce (40 bytes) ‖ compressed s2.
+ * - Seed (48 bytes): key generation can vary across implementations.
+ *   Persist the expanded private key to recover the same account.
  */
 import { falcon512 } from '@noble/post-quantum/falcon.js';
 import { getBase58CheckAddress, pqPublicKeyToAddress } from '../utils/crypto.js';
@@ -57,7 +44,7 @@ export interface FalconKeyPair {
      * the module header on Falcon seed stability).
      */
     seed?: string;
-    /** 2176-byte persisted private key hex (wallet-cli compatible). */
+    /** 2176-byte persisted private key hex. */
     privateKey: string;
     /** 896-byte on-chain public key hex (framing header stripped). */
     publicKey: string;
@@ -152,10 +139,8 @@ export function getAddress(publicKey: string | Uint8Array): { base58: string; he
 }
 
 /**
- * Sign a 32-byte digest (the txID). Falcon signing is randomized: repeated
- * calls yield different, equally valid signatures. Retries while the encoding
- * exceeds the node's 667-byte cap (rare — observed 647..662 over thousands of
- * runs — but the theoretical maximum is larger).
+ * Sign a 32-byte txID. Falcon signatures are randomized. Retry if the
+ * encoded signature falls outside the supported length range.
  */
 export function sign(digest: string | Uint8Array, privateKey: string | Uint8Array): string {
     const digestBytes = toBytes(digest, 'digest', 32);

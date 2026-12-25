@@ -1,18 +1,12 @@
 /**
  * ML_DSA_44 (ML-DSA-44 / FIPS 204, final) — stateless crypto module.
  *
- * Encodings match FIPS 204 and BouncyCastle exactly, with no framing-byte
- * differences (unlike Falcon): public key = 1312 bytes (ρ‖t1), private key =
- * 2560 bytes (ρ‖K‖tr‖s1‖s2‖t0), signature = fixed 2420 bytes, seed = 32
- * bytes fed to the spec-mandated deterministic KeyGen.
+ * Public keys are 1312 bytes, private keys are 2560 bytes (ρ‖K‖tr‖s1‖s2‖t0)
+ * and signatures are 2420 bytes. Key generation uses a 32-byte seed.
  *
- * Signing MUST go through `ml_dsa44.sign` (the FIPS 204 "pure" mode with an
- * empty context, which prepends the 0x00‖0x00 domain separator) — never
- * `ml_dsa44.internal.sign`, whose output java-tron's MLDSASigner rejects.
- *
- * NOTE: ML_DSA_44 is not yet activated on Nile (`getAllowMlDsa44` unset), so
- * this module is testable locally but transactions signed with it are
- * rejected by the network until the proposal passes.
+ * Use ml_dsa44.sign with an empty context so the message includes the
+ * domain separator required for pure ML-DSA. Check network support with
+ * isSchemeEnabled before sending a transaction.
  */
 import { ml_dsa44 } from '@noble/post-quantum/ml-dsa.js';
 import { getBase58CheckAddress, pqPublicKeyToAddress } from '../utils/crypto.js';
@@ -30,7 +24,7 @@ export const signatureSize = PQ_SIGNATURE_SIZES.ML_DSA_44.max;
 export interface MlDsaKeyPair {
     /** 32-byte seed hex, present only when the key was derived from one. */
     seed?: string;
-    /** 2560-byte FIPS 204 private key hex (wallet-cli compatible). */
+    /** 2560-byte FIPS 204 private key hex. */
     privateKey: string;
     /** 1312-byte public key hex. */
     publicKey: string;

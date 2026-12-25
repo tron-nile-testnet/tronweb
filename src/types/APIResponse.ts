@@ -14,11 +14,7 @@ export interface BlockHeaderRawData {
 }
 export interface BlockHeader {
     raw_data: BlockHeaderRawData;
-    /**
-     * Absent when the block is produced by a PQ witness: `pq_auth_sig`
-     * replaces `witness_signature` entirely (the two are mutually exclusive
-     * at block level). Observed live on Nile since Falcon-512 activation.
-     */
+    /** A PQ witness supplies pq_auth_sig in place of witness_signature. */
     witness_signature?: string;
     /** Singular (not an array) at block-header level, unlike transactions. */
     pq_auth_sig?: {
@@ -33,12 +29,7 @@ export interface BlockWithoutDetail {
 }
 
 export interface GetTransactionResponse extends Omit<SignedTransaction, 'visible' | 'signature'> {
-    /**
-     * Absent on a pure-PQ transaction: it is authorized by `pq_auth_sig`
-     * alone and the node omits the empty `signature` list entirely (observed
-     * on every PQ transaction in `test/fixtures/pq-onchain-transactions.json`).
-     * Present, possibly alongside `pq_auth_sig`, whenever ECDSA signed.
-     */
+    /** Pure PQ transactions can omit this array. Mixed transactions carry both signature fields. */
     signature?: string[];
     visible?: boolean;
     ret: [

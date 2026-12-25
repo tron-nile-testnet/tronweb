@@ -2,18 +2,8 @@
  * `tronweb/pq` — post-quantum signature support: key generation, signing,
  * `createPQSigner` and scheme activation checks.
  *
- * Signature verification itself is also wired into the main entry —
- * `Trx.pqRecover` reaches `FnDsa512.verify` / `MlDsa44.verify` through the
- * fixed table in `utils/pqVerifier.ts` — so `tronweb` depends on
- * `@noble/post-quantum` whether or not this module is imported. This entry
- * point groups the rest of the PQ surface so that it stays out of the main
- * export's namespace; it is not a loading boundary for the crypto.
- *
- * The protocol contract backing every byte-level constant in these modules
- * (wire formats, framing, address derivation) is documented where each
- * constant is defined — see the module headers of `FnDsa512.ts` and
- * `MlDsa44.ts` — and verified against real on-chain transactions in
- * `test/pq/` and its fixtures.
+ * The main entry includes the verifiers used by Trx.pqRecover.
+ * Import this subpath for key generation, signing and network checks.
  */
 import { PQSchemeName, PQ_CHAIN_PARAM_KEYS } from '../types/PQ.js';
 

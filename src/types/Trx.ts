@@ -211,11 +211,7 @@ export interface Proposal {
 
 export interface ChainParameter {
     key: string;
-    /**
-     * Absent when the parameter has never been set by a governance proposal —
-     * the node omits the field rather than sending 0. Treat a missing value as
-     * "not activated" (observed on Nile for `getAllowMlDsa44`).
-     */
+    /** The node may omit the value of an unset parameter. */
     value?: number;
 }
 
@@ -334,8 +330,6 @@ export interface WitnessList {
  * - `Permission_id` — proto int32 on `contract[]`;
  * - `version` — `block_header.raw_data.version` is a proto int32;
  * - `trx_num` / `precision` / `num` / `vote_score` — proto int32 fields of TRC10 tokens.
- * Verified against Nile: with the flag on, int64 fields flip to strings while these
- * keep their regular wire form (e.g. block `version: 37`, permission `id: 2`).
  */
 type NonInt64NumberField = 'id' | 'type' | 'Permission_id' | 'version' | 'trx_num' | 'precision' | 'num' | 'vote_score';
 

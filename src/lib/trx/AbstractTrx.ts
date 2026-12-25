@@ -104,8 +104,7 @@ export abstract class AbstractTrx<P extends boolean = false> {
 
     getCurrentBlock(): Promise<Precise64<Block, P>> {
         if (this.int64AsString) {
-            // getnowblock does not honor int64_as_string; wallet/getblock (flag-honoring,
-            // verified on Nile) returns the same latest block when queried without an id
+            // Without an ID, getblock returns the latest block and honors int64_as_string.
             return this.tronWeb.fullNode.request('wallet/getblock', { detail: true, int64_as_string: true }, 'get');
         }
         return this.tronWeb.fullNode.request('wallet/getnowblock');
