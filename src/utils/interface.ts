@@ -10,13 +10,10 @@
  *  @_subsection api/abi:Interfaces  [interfaces]
  */
 
-import { keccak256 } from 'ethers';
-import { id } from 'ethers';
+import { concat, getBytes, id, keccak256 } from './bytesUtils.js';
 import {
-    concat,
     dataSlice,
     getBigInt,
-    getBytes,
     getBytesCopy,
     hexlify,
     zeroPadValue,

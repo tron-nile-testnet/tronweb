@@ -65,13 +65,8 @@ describe.skipIf(!NODE_AVAILABLE)('PQ signing against a PQ-enabled node', () => {
     // `walletsolidity/*`, which the private net serves on a separate port
     // (16668) — and solidityNode defaults to PQ_NODE (override:
     // PQ_SOLIDITY_NODE), so with the default they would 405.
-    async function confirm(txid: string) {
-        for (let attempt = 0; attempt < 40; attempt++) {
-            const info = await tronWeb.trx.getUnconfirmedTransactionInfo(txid);
-            if (info?.id) return info;
-            await sleep(1500);
-        }
-        throw new Error(`transaction ${txid} not confirmed in time`);
+    function confirm(txid: string) {
+        return tronWeb.trx.waitForTransactionReceipt({ hash: txid, confirmed: false, timeout: 60_000, throwOnRevert: true });
     }
 
     // The first broadcast after a node (re)start can fail spuriously while it

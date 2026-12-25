@@ -3,6 +3,7 @@ import utils from '../../utils/index.js';
 import { encodeParamsV2ByABI, decodeParamsV2ByABI } from '../../utils/abi.js';
 import { TronWeb } from '../../tronweb.js';
 import { Contract } from './index.js';
+import { isBroadcastAccepted, getBroadcastErrorMessage } from './readWrite.js';
 import { sha3 } from '../../utils/crypto.js';
 
 export interface CallOptions {
@@ -48,6 +49,7 @@ import type {
     AbiParamsCommon,
 } from '../../types/ABI.js';
 import { TransactionInfo } from '../../types/Trx.js';
+import type { TriggerConstantContractOptions } from '../../types/TransactionBuilder.js';
 
 export type AbiFragmentNoErrConstructor = FunctionFragment | EventFragment | FallbackFragment | ReceiveFragment;
 
@@ -82,6 +84,19 @@ const getFunctionSelector = (abi: Readonly<AbiFragmentNoErrConstructor>) => {
         return obj.format('sighash');
     }
     throw new Error('unknown function');
+};
+
+// Legacy ABIs predate stateMutability and only carry constant/payable; derive it the same way
+// ethers' FunctionFragment.from does.
+const getStateMutability = (abi: Readonly<AbiFragmentNoErrConstructor>): string => {
+    const { stateMutability, constant, payable } = abi as {
+        stateMutability?: string;
+        constant?: boolean;
+        payable?: boolean;
+    };
+    if (stateMutability) return stateMutability.toLowerCase();
+    if (constant === true) return 'view';
+    return payable === false ? 'nonpayable' : 'payable';
 };
 
 const decodeOutput = <T extends Readonly<AbiFragmentNoErrConstructor>>(abi: T, output: string) => {
@@ -252,22 +267,25 @@ export class Method<AbiFrag extends Readonly<AbiFragmentNoErrConstructor>> {
             throw new Error('Calling smart contracts requires you to load the contract first');
         }
 
-        const { stateMutability } = this.abi as { stateMutability: StateMutabilityTypes };
+        const stateMutability = getStateMutability(this.abi);
 
-        if (['pure', 'view'].includes(stateMutability.toLowerCase())) {
+        if (['pure', 'view'].includes(stateMutability)) {
             throw new Error(`Methods with state mutability "${stateMutability}" must use call()`);
         }
 
         // If a function isn't payable, dont provide a callValue.
-        if (!['payable'].includes(stateMutability.toLowerCase())) {
+        if (stateMutability !== 'payable') {
             options.callValue = 0;
         }
 
-        options = {
+        const sendOptions: _SendOptions & Pick<TriggerConstantContractOptions, '_isConstant' | 'estimateEnergy'> = {
             ...this.defaultOptions,
             from: this.tronWeb.defaultAddress.hex,
             ...options,
         };
+        // Strip simulation flags so the builder validates the transaction before signing.
+        delete sendOptions._isConstant;
+        delete sendOptions.estimateEnergy;
 
         const parameters = args.map((value, index) => ({
             type: types[index],
@@ -278,7 +296,7 @@ export class Method<AbiFrag extends Readonly<AbiFragmentNoErrConstructor>> {
         const transaction = await this.tronWeb.transactionBuilder.triggerSmartContract(
             this.contract.address,
             this.functionSelector!,
-            options,
+            sendOptions,
             parameters,
             this.tronWeb.address.toHex(address as string)
         );
@@ -300,23 +318,19 @@ export class Method<AbiFrag extends Readonly<AbiFragmentNoErrConstructor>> {
 
         const broadcast = await this.tronWeb.trx.sendRawTransaction(signedTransaction);
 
-        if (broadcast.code) {
-            const err = {
-                error: broadcast.code,
-                message: broadcast.code as unknown as string,
-            };
-            if (broadcast.message) err.message = this.tronWeb.toUtf8(broadcast.message);
-            const error = new Error(err.message);
-            (error as any).error = broadcast.code;
+        if (!isBroadcastAccepted(broadcast)) {
+            const message = getBroadcastErrorMessage(this.tronWeb, broadcast);
+            const error = new Error(message);
+            (error as any).error = broadcast?.code || message;
             throw error;
         }
 
-        if (!options.shouldPollResponse) {
+        if (!sendOptions.shouldPollResponse) {
             return signedTransaction.txID;
         }
 
         const checkResult: (index: number) => any = async (index) => {
-            if (index === (options.pollTimes || 20)) {
+            if (index === (sendOptions.pollTimes || 20)) {
                 const error: any = new Error('Cannot find result in solidity node');
                 error.error = 'Cannot find result in solidity node';
                 error.transaction = signedTransaction;
@@ -346,7 +360,7 @@ export class Method<AbiFrag extends Readonly<AbiFragmentNoErrConstructor>> {
                 throw error;
             }
 
-            if (options.rawResponse) {
+            if (sendOptions.rawResponse) {
                 return output;
             }
 
@@ -357,7 +371,7 @@ export class Method<AbiFrag extends Readonly<AbiFragmentNoErrConstructor>> {
             if (decoded.length === 1 && Object.keys(decoded).length === 1) {
                 decoded = decoded[0];
 
-                if (options.keepTxID) {
+                if (sendOptions.keepTxID) {
                     return [signedTransaction.txID, decoded] as [string, OutputType<AbiFrag>[0]];
                 }
 
@@ -365,7 +379,7 @@ export class Method<AbiFrag extends Readonly<AbiFragmentNoErrConstructor>> {
             }
 
 
-            if (options.keepTxID) {
+            if (sendOptions.keepTxID) {
                 return [signedTransaction.txID, decoded] as [string, OutputType<AbiFrag>];
             }
 

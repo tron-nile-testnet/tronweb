@@ -3,7 +3,7 @@ import type { Providers } from './lib/providers/index.js';
 import utils from './utils/index.js';
 import { BigNumber } from 'bignumber.js';
 import EventEmitter from 'eventemitter3';
-import semver from 'semver';
+import satisfies from 'semver/functions/satisfies.js';
 
 import { TransactionBuilder } from './lib/TransactionBuilder/TransactionBuilder.js';
 import { Trx } from './lib/trx/trx.js';
@@ -25,9 +25,9 @@ const FEE_LIMIT = 150000000;
 // Kept as the plain upstream release version on purpose: plugin gating runs
 // `semver.satisfies(TronWeb.version, requires)`. package.json carries this
 // fork's build as `+pq-nile.N` build metadata, which semver ignores when
-// comparing, so both answer `6.5.1` to the `^6.x` range a plugin declares;
+// comparing, so both answer `6.5.3` to the `^6.x` range a plugin declares;
 // a prerelease tag would fail it.
-const version = '6.5.1';
+const version = '6.5.3';
 
 function isValidOptions(options: unknown): options is TronWebOptions {
     return (
@@ -194,7 +194,7 @@ export class TronWeb extends EventEmitter {
     }
 
     fullnodeSatisfies(version: string) {
-        return semver.satisfies(this.fullnodeVersion, version);
+        return satisfies(this.fullnodeVersion, version);
     }
 
     isValidProvider(provider: unknown) {

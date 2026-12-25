@@ -1,12 +1,44 @@
 import { Address } from '../../../src/types/Trx.js';
-import { assert } from 'vitest';
+import type { TransactionWrapper } from '../../../src/types/Transaction.js';
+import { assert, vi } from 'vitest';
 import assertThrow from '../../helpers/assertThrow.js';
 import broadcaster from '../../helpers/broadcaster.js';
+import config from '../../helpers/config.js';
+import waitChainData from '../../helpers/waitChainData.js';
 import tronWebBuilder from '../../helpers/tronWebBuilder.js';
 import { Contract, TronWeb } from '../../setup/TronWeb.js';
 import contracts from '../../fixtures/contracts.js';
 const testRevertContract = contracts.testRevert;
 const testSetValContract = contracts.testSetVal;
+
+it('strips simulation flags and accepts a PQ-only signature from an external signer', async function () {
+    const tronWeb = new TronWeb({ fullHost: config.FULL_NODE_API });
+    tronWeb.setAddress(config.ADDRESS_BASE58);
+    const contract = tronWeb.contract(testSetValContract.abi, config.ADDRESS_BASE58);
+    const transaction = { txID: 'test-tx-id' } as TransactionWrapper['transaction'];
+    const signed = {
+        ...transaction,
+        pq_auth_sig: [{ scheme: 'FN_DSA_512' as const, public_key: 'ab'.repeat(896), signature: '39' + 'cd'.repeat(650) }],
+    };
+    const trigger = vi
+        .spyOn(tronWeb.transactionBuilder, 'triggerSmartContract')
+        .mockResolvedValue({ result: { result: true }, transaction });
+    vi.spyOn(tronWeb.trx, 'sign').mockResolvedValue(signed);
+    vi.spyOn(tronWeb.trx, 'sendRawTransaction').mockResolvedValue({
+        result: true,
+        txid: signed.txID,
+        code: 'SUCCESS',
+        message: '',
+        transaction: signed,
+    });
+
+    const options = Object.freeze({ feeLimit: tronWeb.feeLimit, estimateEnergy: true, _isConstant: true });
+    assert.equal(await contract.methods.set(123).send(options), transaction.txID);
+    const triggerOptions = trigger.mock.calls[0][2];
+    assert.notProperty(triggerOptions, 'estimateEnergy');
+    assert.notProperty(triggerOptions, '_isConstant');
+    assert.equal(triggerOptions?.feeLimit, options.feeLimit);
+});
 
 describe('#contract.method', function () {
     let accounts: {
@@ -37,6 +69,7 @@ describe('#contract.method', function () {
                 ),
                 accounts.pks[0]
             );
+            await waitChainData('contract', tx.transaction.contract_address);
             testRevert = await tronWeb.contract().at(tx.transaction.contract_address);
 
             const tx2 = await broadcaster(
@@ -89,6 +122,7 @@ describe('#contract.method', function () {
                 ),
                 accounts.pks[0]
             );
+            await waitChainData('contract', tx.transaction.contract_address);
             testRevert = await tronWeb.contract().at(tx.transaction.contract_address);
             await testRevert.setOwner(accounts.b58[2]).send();
         });

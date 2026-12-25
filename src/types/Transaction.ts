@@ -69,7 +69,6 @@ export interface SignedTransaction<T extends ContractParamter = ContractParamter
     signature: string[];
     /** Present when the transaction (also) carries post-quantum signatures. */
     pq_auth_sig?: PQAuthSig[];
-    contract_address?: string;
 }
 
 /**
@@ -81,10 +80,7 @@ export interface SignedTransaction<T extends ContractParamter = ContractParamter
 export interface PQSignedTransaction<T extends ContractParamter = ContractParamter> extends Transaction<T> {
     pq_auth_sig: PQAuthSig[];
     signature?: string[];
-    contract_address?: string;
 }
 
 /** Any transaction the node will accept as signed. */
-export type AnySignedTransaction<T extends ContractParamter = ContractParamter> =
-    | SignedTransaction<T>
-    | PQSignedTransaction<T>;
+export type AnySignedTransaction<T extends ContractParamter = ContractParamter> = SignedTransaction<T> | PQSignedTransaction<T>;

@@ -34,7 +34,7 @@
 > npm install github:tron-nile-testnet/tronweb#pq_sig
 > ```
 >
-> Any branch, tag or commit works as the `#ref`. The package name stays `tronweb`, so it lands in `node_modules/tronweb` as a drop-in replacement for the upstream library (current version: `6.5.1+pq-nile.0`). See [Post-Quantum Signatures (Nile)](#post-quantum-signatures-nile) for the full guide.
+> Any branch, tag or commit works as the `#ref`. The package name stays `tronweb`, so it lands in `node_modules/tronweb` as a drop-in replacement for the upstream library (current version: `6.5.3+pq-nile.0`). See [Post-Quantum Signatures (Nile)](#post-quantum-signatures-nile) for the full guide.
 
 ## What is TronWeb?
 
@@ -51,7 +51,7 @@ Any new TRON feature will be incorporated into TronWeb. Changes to the API to im
 __[tronweb.network](https://tronweb.network)__
 
 ## Compatibility
-- Version built for Node.js — **20.19+ / 22.12+ / 23+** for CommonJS `require`, because the main entry loads the ESM-only `@noble/post-quantum` for `Trx.pqRecover` (see [Network, fees and runtime requirements](#network-fees-and-runtime-requirements)); installing from a git ref runs the build on your machine, which needs Node.js 20 or 22+ (see [Installation](#installation))
+- The Node.js build supports `^22.24.0 || ^24.24.0 || >=26.15.1`. Node.js 24.24.0 or later in the 24.x LTS line is recommended.
 - Version built for browsers with more than 0.25% market share
 
 You can access either version specifically from the dist folder.
@@ -65,7 +65,7 @@ You can also ship TronWeb in a Chrome extension.
 
 ## Recent History
 
-For recent history, see the [CHANGELOG](CHANGELOG.md) — the `6.5.1+pq-nile.0` entry lists this fork's changes; the entries below it are inherited from upstream. You can check it out for:
+For recent history, see the [CHANGELOG](CHANGELOG.md) — entries with `+pq-nile.N` describe changes to this fork. You can check it out for:
 - New features
 - Dependencies update
 - Bug fix
@@ -81,14 +81,14 @@ npm install github:tron-nile-testnet/tronweb#pq_sig            # the branch
 npm install github:tron-nile-testnet/tronweb#<tag-or-commit>   # a release tag or a specific commit
 ```
 
-npm clones the repository at that ref, installs its build dependencies and runs the `prepare` script, which builds `lib/` (CommonJS + ESM) and `dist/` before the package is installed. Allow several minutes: cloning the repository history dominates (about six minutes from GitHub on an ordinary connection; the build itself takes well under a minute), and have `git` on the `PATH` and Node.js 20 or 22+ to run the build. The lockfile pins the resolved commit, so later installs reproduce the same build. The build only happens when install scripts are allowed: npm 11 prints an advisory `allow-scripts` warning naming `tronweb` (the script still runs), but with `ignore-scripts=true` in your npm config the install exits 0 with `node_modules/tronweb` containing only `src/`, and every `require`/`import` fails with `Cannot find module '.../lib/commonjs/index.js'`.
+npm clones the repository at that ref, installs its build dependencies and runs the `prepare` script, which builds `lib/` (CommonJS + ESM) and `dist/` before the package is installed. Allow several minutes: cloning the repository history dominates (about six minutes from GitHub on an ordinary connection; the build itself takes well under a minute), and have `git` on the `PATH` and a [supported Node.js version](#compatibility) to run the build. The lockfile pins the resolved commit, so later installs reproduce the same build. The build only happens when install scripts are allowed: npm 11 prints an advisory `allow-scripts` warning naming `tronweb` (the script still runs), but with `ignore-scripts=true` in your npm config the install exits 0 with `node_modules/tronweb` containing only `src/`, and every `require`/`import` fails with `Cannot find module '.../lib/commonjs/index.js'`.
 
 ### From a release
 
 Each [release](https://github.com/tron-nile-testnet/tronweb/releases) attaches the packed package, `tronweb-<version>.tgz` — the output of `npm pack`, with `lib/` and `dist/` already built. Install it by path or by URL; no build, git or install scripts are involved:
 
 ```bash
-npm install ./tronweb-6.5.1+pq-nile.0.tgz
+npm install ./tronweb-6.5.3+pq-nile.0.tgz
 npm install https://github.com/tron-nile-testnet/tronweb/releases/download/<tag>/tronweb-<version>.tgz
 ```
 
@@ -99,14 +99,14 @@ Do **not** install the release page's auto-generated *Source code* archives (`.z
 ```bash
 git clone --branch pq_sig https://github.com/tron-nile-testnet/tronweb.git
 cd tronweb && npm install        # runs prepare: builds lib/ and dist/ (npm run build:all rebuilds after changes)
-npm pack                         # → tronweb-6.5.1+pq-nile.0.tgz, install it as above
+npm pack                         # → tronweb-6.5.3+pq-nile.0.tgz, install it as above
 ```
 
 To use the clone directly from another project, `npm install /path/to/tronweb` (a symlink into `node_modules/tronweb`) or `npm link` — requiring the clone by filesystem path does not reach the `tronweb/pq` subpath export.
 
 ### Checking what you installed
 
-Read `node_modules/tronweb/package.json` (`"version": "6.5.1+pq-nile.0"`; for a git-ref install `npm ls tronweb` also shows the resolved commit). The version is the upstream base, `6.5.1`, plus `+pq-nile.N` build metadata counting this fork's builds on that base. semver ignores build metadata when comparing, so the package satisfies every `^6.x` range and peer dependency exactly as upstream `6.5.1` does — a prerelease tag such as `6.5.1-pq-nile.0` would not, and npm refuses such an install with `ERESOLVE` as soon as any dependency declares `tronweb` as a peer. The flip side is that two fork builds are equal to semver: order them by git tag or by the CHANGELOG, not by version. `TronWeb.version` reports the plain `6.5.1` for the same reason — plugin version gating uses `semver.satisfies`.
+Read `node_modules/tronweb/package.json` (`"version": "6.5.3+pq-nile.0"`; for a git-ref install `npm ls tronweb` also shows the resolved commit). The version is the upstream base, `6.5.3`, plus `+pq-nile.N` build metadata counting this fork's builds on that base. semver ignores build metadata when comparing, so the package satisfies every `^6.x` range and peer dependency exactly as upstream `6.5.3` does — a prerelease tag such as `6.5.3-pq-nile.0` would not, and npm refuses such an install with `ERESOLVE` as soon as any dependency declares `tronweb` as a peer. The flip side is that two fork builds are equal to semver: order them by git tag or by the CHANGELOG, not by version. `TronWeb.version` reports the plain `6.5.3` for the same reason — plugin version gating uses `semver.satisfies`.
 
 ### Browser
 
@@ -119,7 +119,7 @@ so that you can call it in your HTML page as
 <script src="./js/tronweb.js"></script>
 ```
 
-There are no npm or CDN (unpkg / jsDelivr) mirrors of this fork — anything they serve under the name `tronweb` is the upstream library. The bundle carries the PQ signature verifiers, so `TronWeb.Trx.pqRecover` works from it (about 93 KB of its minified size); key generation and signing need Node.js or a bundler and the `tronweb/pq` entry point (see [Not supported](#not-supported)).
+There are no npm or CDN (unpkg / jsDelivr) mirrors of this fork — anything they serve under the name `tronweb` is the upstream library. The bundle carries the PQ signature verifiers, so `TronWeb.Trx.pqRecover` works from it; key generation and signing need Node.js or a bundler and the `tronweb/pq` entry point (see [Not supported](#not-supported)).
 
 ## Testnet
 
@@ -134,7 +134,7 @@ Anything you do should be explorable on https://nile.tronscan.org
 
 This fork adds opt-in support for TRON's post-quantum signature schemes: **FN_DSA_512** (Falcon-512), activated on Nile, and **ML_DSA_44** (ML-DSA-44 / FIPS 204), implemented but not yet activated on any public TRON network. PQ signatures travel in the transaction's `pq_auth_sig` field alongside (or instead of) `signature`; the signing digest is the unchanged 32-byte `txID`, so `raw_data_hex` and `txID` derivation are untouched.
 
-Key generation, signing and `createPQSigner` live in a separate `tronweb/pq` entry point. Signature verification is also built into the main entry — `Trx.pqRecover` carries a fixed table of the two schemes' verifiers — so `tronweb` itself loads `@noble/post-quantum` whether or not `tronweb/pq` is imported (this sets the Node.js floor below). Otherwise the main entry behaves like upstream at runtime — see the [CHANGELOG](CHANGELOG.md) for one type-level difference (`BlockHeader.witness_signature` is now optional).
+Key generation, signing and `createPQSigner` live in a separate `tronweb/pq` entry point. Signature verification is also built into the main entry — `Trx.pqRecover` carries a fixed table of the two schemes' verifiers — so `tronweb` itself loads `@noble/post-quantum` whether or not `tronweb/pq` is imported to verify transactions. For transactions and block headers returned by the node, check for the optional `signature` and `witness_signature` fields before reading them. See the [CHANGELOG](CHANGELOG.md) for the type changes.
 
 ### Quick start
 
@@ -175,8 +175,15 @@ const signedTransaction = await tronWeb.trx.signPQ(transaction, signer);
 console.log(tronWeb.trx.pqRecover(signedTransaction)); // [ key.address.base58 ]
 
 // 7. Broadcast
-const receipt = await tronWeb.trx.sendRawTransaction(signedTransaction);
-console.log(receipt.result, receipt.transaction.txID);
+const broadcast = await tronWeb.trx.sendRawTransaction(signedTransaction);
+if (broadcast.result !== true) throw new Error(broadcast.code || 'Broadcast failed');
+
+// 8. Wait for a confirmed receipt and report execution failures
+const receipt = await tronWeb.trx.waitForTransactionReceipt({
+    hash: broadcast.transaction.txID,
+    throwOnRevert: true,
+});
+console.log(receipt.id, receipt.blockNumber);
 ```
 
 `generateKeyPair()` derives a fresh key every run — persist `key.privateKey` if you want the same address next time. For `FN_DSA_512`, persist the 2176-byte private key and **not** the 48-byte seed alone: java-tron marks Falcon seed→key derivation as not bit-stable across platforms (its keygen is FFT-based) and instructs node operators to persist the expanded key for that reason, so a seed re-derived by a different implementation or build may yield a different key — and with it a different address, leaving the funded one unreachable. `ML_DSA_44` (FIPS 204, integer-only keygen) is reproducible from its seed. The address must hold TRX before broadcasting: get Nile TRX from the [faucet](https://nileex.io/join/getJoinPage) and transfer some to the printed address (a plain TRX transfer to a new address also creates the account).
@@ -185,7 +192,8 @@ console.log(receipt.result, receipt.transaction.txID);
 
 - `trx.sign(transaction, signer)` and `trx.multiSign(transaction, signer, permissionId)` accept a `TronPQSigner` object wherever they accept a private-key string. Mixed ECDSA + PQ multisig is supported — weights sum against the same permission threshold (verified end-to-end on a local private network; exercising it on Nile is part of the QA pass). Signing with a PQ signer whose public key is already on the transaction throws `Address … already sign transaction`, the error `multiSign` raises for a repeated ECDSA signer, rather than silently attaching nothing — the node would reject the duplicate anyway (`has signed twice!`).
 - `trx.signPQ(transaction, signer, multisig?)` is a dedicated, strictly-typed entry point for the same path: a private-key string here is a compile-time and runtime error, so a PQ call site can never silently fall back to ECDSA.
-- `trx.sendRawTransaction()` broadcasts pure-PQ transactions (no `signature` field at all).
+- `trx.sendRawTransaction()` accepts a nonempty `pq_auth_sig` array on its own or alongside `signature`. JSON broadcasts require exactly one contract. Omit `raw_data.auths` or leave it null or empty.
+- `trx.waitForTransactionReceipt({ hash })` works with any transaction ID. It queries the SolidityNode by default. Set `confirmed: false` to check inclusion on the FullNode.
 - `Trx.pqRecover(transaction)` is the PQ counterpart of `ecRecover`: it verifies every `pq_auth_sig` entry against the `txID` and returns the signers' base58 addresses in entry order, ignoring ECDSA `signature` entries. PQ schemes have no `ecrecover` primitive, so recovery is a verification — the public key travels with the signature and is only turned into an address once the signature checks out against it and the `txID`; a tampered entry throws (naming its position and scheme) instead of naming its public key's address. A `pq_auth_sig` list longer than `PQ_MAX_TOTAL_SIGNATURES` (5) is refused before any entry is verified — recovery stops at the first failing entry, but one valid entry repeated fills a list of any length, and each entry costs a full PQ verify on the caller's thread (ECDSA `signature` entries are not counted against the cap). The verifiers are built into the main entry (a fixed table of the two supported schemes), so `pqRecover` works without importing `tronweb/pq` — and in an ESM/CJS dual-package install, where `require('tronweb')` and `import 'tronweb/pq'` load separate copies of the package, there is no registration step for one copy to miss. `Trx.ecRecover()` recovers ECDSA signers only: on a mixed ECDSA + PQ transaction it returns the ECDSA signers and leaves the PQ co-signers out (it cannot verify them, and an unverified address next to recovered ones would let a forged `pq_auth_sig` entry pass as a signer); on a pure-PQ transaction it throws, pointing to `pqRecover`.
 - The `tronweb/pq` module exports:
   - `FnDsa512` and `MlDsa44` — stateless crypto modules: `generateKeyPair()`, `keyPairFromSeed()`, `keyPairFromPrivateKey()`, `sign()`, `verify()`, `getAddress()`, plus size constants.
@@ -238,14 +246,14 @@ const { transaction } = await tronWeb.transactionBuilder.triggerSmartContract(
     signer.address
 );
 const signed = await tronWeb.trx.signPQ(transaction, signer);
-const receipt = await tronWeb.trx.sendRawTransaction(signed);
+const broadcast = await tronWeb.trx.sendRawTransaction(signed);
 ```
 
 ### Network, fees and runtime requirements
 
 - **Scheme activation.** Nile has `FN_DSA_512` active (`getAllowFnDsa512 = 1`); `ML_DSA_44` is not activated on any public TRON network yet. Call `assertSchemeEnabled(tronWeb, scheme)` before building transactions — an inactive scheme is only rejected at broadcast.
 - **Bandwidth cost.** PQ signatures are large: a plain `FN_DSA_512` TRX transfer costs ~1763 bandwidth points (serialized size plus the fixed 64-byte result allowance), more than the 600 daily free bandwidth points, so the whole transfer burns TRX for bandwidth — ~1.76 TRX at Nile's 1000 sun/point — unless the account has staked bandwidth. (Reference: `wallet/gettransactioninfobyid` on a plain Falcon transfer on Nile reports `net_fee: 1763000`.)
-- **Node.js version.** CommonJS `require('tronweb')` and `require('tronweb/pq')` need a Node.js with `require(ESM)` support — **20.19+ (within v20), 22.12+, or 23+**; other versions fail with `ERR_REQUIRE_ESM` because the underlying `@noble/post-quantum` is ESM-only, and the main entry loads it for `Trx.pqRecover`'s verifiers. ESM `import` is not subject to the `require(ESM)` restriction, but note that `@noble/post-quantum` itself declares `engines: >= 20.19.0`.
+- **Node.js version.** Use a [supported Node.js version](#compatibility) for both ESM and CommonJS. Both entry points load the ESM-only `@noble/post-quantum` package.
 - **The wire format is snake_case.** On the wire the fields are `pq_auth_sig`, `public_key`, `signature` — the node **silently drops** camelCase variants (`pqAuthSig`, `publicKey`) instead of erroring. The SDK always emits the correct form; this only matters if you assemble broadcast JSON by hand.
 
 ### Not supported
@@ -253,7 +261,7 @@ const receipt = await tronWeb.trx.sendRawTransaction(signed);
 - **Browser `<script>` / CDN builds.** `dist/TronWeb.js` carries the signature verifiers — `Trx.pqRecover` works from it — but no key generation or signing: those are only available from Node.js or a bundler via the `tronweb/pq` subpath.
 - **`options.privateKey` on convenience methods.** `trx.sendTrx` / `sendToken` / `freezeBalance` etc. accept only a private-key *string*; PQ private keys are 2176/2560 bytes and do not fit that API. Build the transaction with `transactionBuilder`, then `signPQ` + `sendRawTransaction`, as in the quick start.
 - **Message signing.** `signMessage` / `signMessageV2` are ECDSA-only; passing a `TronPQSigner` to `trx.sign(message, ...)` throws — the PQ protocol only covers transaction signatures.
-- **Altering a PQ-signed transaction.** `transactionBuilder.alterTransaction` / `extendExpiration` refuse transactions carrying `pq_auth_sig` — changing `raw_data` would change the `txID` and silently invalidate the signature.
+- **Altering a PQ-signed transaction.** `transactionBuilder.alterTransaction`, `extendExpiration` and `addUpdateData` refuse transactions carrying a nonempty `pq_auth_sig` — changing `raw_data` would change the `txID` and silently invalidate the signature.
 - **`ecRecover` on PQ signatures.** Recovers ECDSA signers only: a mixed transaction yields its ECDSA signers without the PQ co-signers, and a pure-PQ transaction throws. Use `Trx.pqRecover` for the PQ signers (it verifies each entry; no `tronweb/pq` import is needed).
 
 ### Testing
