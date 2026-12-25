@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { utils } from '../setup/TronWeb.js';
 
 const { Interface } = utils.ethersUtils;
@@ -9,6 +9,18 @@ describe('TronWeb.utils.ethersUtils.Interface.format', () => {
         'event Stored(uint256 indexed id, tuple(uint256 value) item)',
     ];
     const original = new Interface(abi);
+
+    it('skips invalid fragments and duplicate constructors without logging their contents', () => {
+        const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+        try {
+            const iface = new Interface(['function broken(private_input x)', 'constructor(uint256)', 'constructor(bool)']);
+            expect(iface.deploy.inputs[0].type).toBe('uint256');
+            expect(iface.getFunction('broken')).toBeNull();
+            expect(log).not.toHaveBeenCalled();
+        } finally {
+            log.mockRestore();
+        }
+    });
 
     it('writes tuple components once in full and minimal ABIs', () => {
         expect(original.format()).toEqual(abi);

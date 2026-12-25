@@ -366,8 +366,9 @@ export class Interface {
         for (const a of abi) {
             try {
                 frags.push(Fragment.from(a));
-            } catch (error) {
-                console.log('EE', error);
+            } catch {
+                // Skip unsupported fragments without logging caller-supplied ABI data.
+                continue;
             }
         }
 
@@ -386,7 +387,6 @@ export class Interface {
             switch (fragment.type) {
                 case 'constructor':
                     if (this.deploy) {
-                        console.log('duplicate definition - constructor');
                         return;
                     }
                     //checkNames(fragment, "input", fragment.inputs);
