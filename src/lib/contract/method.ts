@@ -329,12 +329,19 @@ export class Method<AbiFrag extends Readonly<AbiFragmentNoErrConstructor>> {
             return signedTransaction.txID;
         }
 
+        const pollingError = (message: string, output?: TransactionInfo) => {
+            const error = Object.assign(new Error(message), { error: message });
+            // Preserve direct access for callers without including the payloads in JSON logs.
+            Object.defineProperty(error, 'transaction', { value: signedTransaction, writable: true, configurable: true });
+            if (output) {
+                Object.defineProperty(error, 'output', { value: output, writable: true, configurable: true });
+            }
+            return error;
+        };
+
         const checkResult: (index: number) => any = async (index) => {
             if (index === (sendOptions.pollTimes || 20)) {
-                const error: any = new Error('Cannot find result in solidity node');
-                error.error = 'Cannot find result in solidity node';
-                error.transaction = signedTransaction;
-                throw error;
+                throw pollingError('Cannot find result in solidity node');
             }
 
             const output = await this.tronWeb.trx.getTransactionInfo(signedTransaction.txID);
@@ -344,20 +351,12 @@ export class Method<AbiFrag extends Readonly<AbiFragmentNoErrConstructor>> {
                 return checkResult(index + 1);
             }
 
-            if (output.result && output.result === 'FAILED') {
-                const error: any = new Error(this.tronWeb.toUtf8(output.resMessage));
-                error.error = this.tronWeb.toUtf8(output.resMessage);
-                error.transaction = signedTransaction;
-                error.output = output;
-                throw error;
+            if (output.result === 'FAILED') {
+                throw pollingError(this.tronWeb.toUtf8(output.resMessage), output);
             }
 
             if (!utils.hasProperty(output, 'contractResult')) {
-                const error: any = new Error('Failed to execute: ' + JSON.stringify(output, null, 2));
-                error.error = 'Failed to execute: ' + JSON.stringify(output, null, 2);
-                error.transaction = signedTransaction;
-                error.output = output;
-                throw error;
+                throw pollingError('Failed to execute: missing contract result', output);
             }
 
             if (sendOptions.rawResponse) {
