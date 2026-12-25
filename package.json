@@ -1,7 +1,7 @@
 {
     "name": "tronweb",
     "version": "6.5.3+pq-nile.0",
-    "description": "JavaScript SDK that encapsulates the TRON HTTP API",
+    "description": "Nile testnet fork of TronWeb with post-quantum transaction signing",
     "main": "./lib/commonjs/index.js",
     "module": "./lib/esm/index.js",
     "types": "./lib/esm/index.d.ts",
@@ -124,12 +124,12 @@
         "terser@^5": "5.51.4"
     },
     "author": {
-        "name": "Tron Protocol",
-        "url": "https://github.com/tronprotocol"
+        "name": "tron-nile-testnet",
+        "url": "https://github.com/tron-nile-testnet"
     },
-    "homepage": "https://tronweb.network",
+    "homepage": "https://github.com/tron-nile-testnet/tronweb#readme",
     "license": "MIT",
-    "repository": "https://github.com/tronprotocol/tronweb.git",
+    "repository": "https://github.com/tron-nile-testnet/tronweb.git",
     "engines": {
         "node": "^22.24.0 || ^24.24.0 || >=26.15.1"
     }

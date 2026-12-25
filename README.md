@@ -9,46 +9,38 @@
     <img src="https://img.shields.io/badge/chat-on%20discord-brightgreen.svg">
   </a>
 
-  <a href="https://github.com/tronprotocol/tronweb/issues">
-    <img src="https://img.shields.io/github/issues/tron-us/tronweb.svg">
+  <a href="https://github.com/tron-nile-testnet/tronweb/issues">
+    <img src="https://img.shields.io/github/issues/tron-nile-testnet/tronweb.svg">
   </a>
 
-  <a href="https://github.com/tronprotocol/tronweb/pulls">
-    <img src="https://img.shields.io/github/issues-pr/tron-us/tronweb.svg">
+  <a href="https://github.com/tron-nile-testnet/tronweb/pulls">
+    <img src="https://img.shields.io/github/issues-pr/tron-nile-testnet/tronweb.svg">
   </a>
 
-  <a href="https://github.com/tronprotocol/tronweb/graphs/contributors">
-    <img src="https://img.shields.io/github/contributors/tron-us/tronweb.svg">
+  <a href="https://github.com/tron-nile-testnet/tronweb/graphs/contributors">
+    <img src="https://img.shields.io/github/contributors/tron-nile-testnet/tronweb.svg">
   </a>
 
   <a href="LICENSE">
-    <img src="https://img.shields.io/github/license/tron-us/tronweb.svg">
+    <img src="https://img.shields.io/github/license/tron-nile-testnet/tronweb.svg">
   </a>
 </p>
 
-> **This is a fork.** This repository ([tron-nile-testnet/tronweb](https://github.com/tron-nile-testnet/tronweb)) is maintained by the **tron-nile-testnet** organization to give community developers a JavaScript SDK for TRON's post-quantum (PQ) signature upgrade on the **Nile testnet** — Falcon-512 (`FN_DSA_512`) transaction signing is active on Nile today. The upstream [tronprotocol/tronweb](https://github.com/tronprotocol/tronweb) package is not affected by this work.
+> **TronWeb for the Nile testnet**
 >
-> This fork is **not published to npm** — `npm install tronweb` gives you the upstream package, which has no PQ support. Install it from GitHub by git ref (the `prepare` script builds the library during install), from the packed `.tgz` attached to a release, or from a local clone; [Installation](#installation) covers all three. The one-liner:
+> [tron-nile-testnet/tronweb](https://github.com/tron-nile-testnet/tronweb) is a fork of [Tron Protocol’s TronWeb](https://github.com/tronprotocol/tronweb). It adds post-quantum transaction signatures for the Nile testnet.
+>
+> Install the fork from a Git ref, a release tarball or a local clone. The npm registry package `tronweb` tracks upstream. See [Installation](#installation) for details.
 >
 > ```bash
 > npm install github:tron-nile-testnet/tronweb#pq_sig
 > ```
 >
-> Any branch, tag or commit works as the `#ref`. The package name stays `tronweb`, so it lands in `node_modules/tronweb` as a drop-in replacement for the upstream library (current version: `6.5.3+pq-nile.0`). See [Post-Quantum Signatures (Nile)](#post-quantum-signatures-nile) for the full guide.
+> The package name remains `tronweb`. See [Post-Quantum Signatures (Nile)](#post-quantum-signatures-nile) for the additional APIs.
 
 ## What is TronWeb?
 
-[TronWeb](https://tronweb.network) aims to deliver a unified, seamless development experience for the TRON ecosystem. We have taken the core ideas and expanded upon them to unlock the functionality of TRON's unique feature set along with offering new tools for integrating DApps in the browser, Node.js and IoT devices.
-
-To better support its use in TypeScript projects, we have rewritten the entire library in TypeScript. And to make the TronWeb API more secure and consistent, there are some breaking changes. <font color=red>Please check out [<font color=red>6.x API documentation</font>](https://tronweb.network/docu/docs/intro/)</font> for detailed changes so you can start using the new TypeScript version of TronWeb early. Any questions or feedback are welcome [here](https://github.com/tronprotocol/tronweb/issues/new).
-
-**Project scope**
-
-Any new TRON feature will be incorporated into TronWeb. Changes to the API to improve quality-of-life are in-scope for the project. We are committed to keeping TronWeb up-to-date with the latest developments in the TRON ecosystem while continuously refining the developer experience.
-
-## HomePage
-
-__[tronweb.network](https://tronweb.network)__
+TronWeb is a JavaScript and TypeScript SDK for interacting with the TRON network. See the [upstream 6.x API documentation](https://tronweb.network/docu/docs/intro/) for the shared API and [the fork’s issue tracker](https://github.com/tron-nile-testnet/tronweb/issues) for Nile-specific questions.
 
 ## Compatibility
 - The Node.js build supports `^22.24.0 || ^24.24.0 || >=26.15.1`. Node.js 24.24.0 or later in the 24.x LTS line is recommended.
