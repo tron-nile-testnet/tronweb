@@ -3,8 +3,9 @@ Change Log
 
 __6.5.3+pq-nile.0__
 
-## Nile changes
+## Improvements
 
+- `trx.getCanDelegatedMaxSize` and `trx.raw.getCanDelegatedMaxSize` accept `pqScheme` so the node can account for PQ signatures when estimating delegatable bandwidth.
 - ABI parsing skips unsupported fragments and duplicate constructors without logging them.
 - Contract polling errors retain direct access to `error.transaction` and, when present, `error.output`. These fields are excluded from default JSON serialization. Missing contract results produce a short error message without the full node response.
 
@@ -21,7 +22,7 @@ __6.5.3__
 - Added `trx.waitForTransactionReceipt` with configurable confirmation depth, polling, and timeout. It retries transient request errors and can throw on execution failure.
 - Typed-data hashing, signing, and verification accept a TIP-712 object with an explicit `primaryType` and optional `EIP712Domain` definition.
 
-## Bug Fixes
+## Improvements
 
 - `transactionBuilder.alterTransaction` now leaves the caller's options unchanged, so reusing them applies the same expiration extension and encodes the memo only once.
 - `utils.deserializeTx.deserializeTransaction` now preserves `public_free_asset_net_usage` and `public_latest_free_net_time` in TRC10 asset issuance transactions so reserialization retains the original bytes and txID.
@@ -70,8 +71,6 @@ __6.5.2__
 - Typed data rejects struct names that collide with base types
 
   A struct named like an EIP-712 base type (e.g. `bool`, `uint256`) is ambiguous: it was encoded as the base type rather than as the struct. `signTypedData`, `verifyTypedData` and `hashTypedData` now reject such names, including malformed base-type look-alikes such as `uint7`.
-
-## Bug Fixes
 
 - Contract sends require an explicit broadcast acknowledgement
 
@@ -237,9 +236,7 @@ __6.3.0__
   - Added `PROTECTED_METHODS` to block plugins from overriding critical signing/key methods: `sign`, `signMessage`, `signMessageV2`, `signTransaction`, `signTypedData`, `multiSign`, `setPrivateKey`, `ecRecover`.  
   - ⚠️ Note: Plugin support will be removed in the next major version.
 
-- **Bug fix**  
-
-  - Corrected the return type of the `getDelegatedResourceV2` in `trx.ts` to consistently return an array.
+- Corrected the return type of `getDelegatedResourceV2` in `trx.ts` to consistently return an array.
 
 ## Changes
 
@@ -351,7 +348,7 @@ __6.0.4__
 - Allow using length as the value of the name field in the ABI, but you cannot use `result['length']` to read its value.
 - Bump `axios` from 1.8.3 to 1.11.0, bump `eslint` from 9.22.0 to 9.31.0.
 
-## Bug Fixes
+## Improvements
 - Fix the issue where `addUpdateData` treats numeric strings as numbers.[#629](https://github.com/tronprotocol/tronweb/issues/629)
     - Starting from TronWeb v6.0.4, `addUpdateData` will use `TronWeb.fromUtf8` to convert the provided data string—unless it starts with '0x'.
     - If the resulting data string has an odd length, a '0' will be prepended to ensure even length.

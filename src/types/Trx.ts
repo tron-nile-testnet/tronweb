@@ -1,4 +1,5 @@
 import { AccountType } from './Contract.js';
+import type { PQSchemeName } from './PQ.js';
 import { AnySignedTransaction, Transaction } from './Transaction.js';
 import { Resource } from './TransactionBuilder.js';
 import { APIReturnedPermission } from './APIResponse.js';
@@ -236,6 +237,13 @@ export interface AccountResourceMessage {
 }
 
 export type Address = string;
+
+export interface GetCanDelegatedMaxSizeOptions {
+    /** Query the SolidityNode by default. Set to false to query the FullNode. */
+    confirmed?: boolean;
+    /** Reserve bandwidth for this PQ signature scheme when estimating a BANDWIDTH delegation. */
+    pqScheme?: PQSchemeName;
+}
 
 export interface Exchange {
     exchange_id: number;

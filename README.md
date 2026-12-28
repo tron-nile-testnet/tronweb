@@ -184,6 +184,7 @@ Each call to `generateKeyPair()` creates a fresh key pair. Store `key.privateKey
 
 - `trx.sign(transaction, signer)` and `trx.multiSign(transaction, signer, permissionId)` accept a `TronPQSigner`. Mixed ECDSA and PQ signers contribute to the same permission threshold. Adding the same PQ signer twice raises an error.
 - `trx.signPQ(transaction, signer, multisig?)` requires a PQ signer and rejects private-key strings.
+- `trx.getCanDelegatedMaxSize(address, 'BANDWIDTH', { pqScheme: signer.scheme })` asks the node to reserve bandwidth for an `FN_DSA_512` or `ML_DSA_44` signature. The same option works with `trx.raw`. Omitting the scheme keeps the ECDSA estimate. The scheme has no effect on `ENERGY` queries.
 - `trx.sendRawTransaction()` accepts a nonempty `pq_auth_sig` array on its own or alongside `signature`. JSON broadcasts require exactly one contract. Omit `raw_data.auths` or use `null` or `[]`.
 - `trx.waitForTransactionReceipt({ hash })` queries the SolidityNode by default. Set `confirmed: false` to check inclusion on the FullNode.
 - `Trx.pqRecover(transaction)` verifies up to five PQ entries against the txID and returns their addresses in entry order. It throws for an invalid signature or too many entries. Use `Trx.ecRecover` to recover the ECDSA signers on a mixed transaction.

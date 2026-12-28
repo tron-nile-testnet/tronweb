@@ -9,6 +9,7 @@ import {
     BaseWitness,
     ChainParameter,
     Exchange,
+    GetCanDelegatedMaxSizeOptions,
     Precise64,
     Proposal,
     Token,
@@ -18,6 +19,7 @@ import {
     WitnessList,
 } from '../../types/Trx.js';
 import { Block, BlockHeaderRef, BlockWithoutDetail, GetTransactionResponse } from '../../types/APIResponse.js';
+import { PQ_CHAIN_PARAM_KEYS } from '../../types/PQ.js';
 import { Transaction } from '../../types/Transaction.js';
 import { Resource } from '../../types/TransactionBuilder.js';
 
@@ -518,12 +520,13 @@ export abstract class AbstractTrx<P extends boolean = false> {
     }
 
     /**
-     * Query the amount of delegatable resources of the specified resource Type for target address, unit is sun.
+     * Query the maximum delegatable amount in sun. For BANDWIDTH, pass the signing
+     * scheme in options.pqScheme to include the PQ signature in the node's estimate.
      */
     async getCanDelegatedMaxSize(
         address = this.tronWeb.defaultAddress.hex,
         resource: Resource = 'BANDWIDTH',
-        options = { confirmed: true }
+        options: GetCanDelegatedMaxSizeOptions = {}
     ): Promise<
         Precise64<
             {
@@ -545,12 +548,21 @@ export abstract class AbstractTrx<P extends boolean = false> {
             },
         ]);
 
+        const { confirmed = true, pqScheme } = options;
+        if (
+            pqScheme !== undefined &&
+            (typeof pqScheme !== 'string' || !Object.prototype.hasOwnProperty.call(PQ_CHAIN_PARAM_KEYS, pqScheme))
+        ) {
+            throw new Error(`Unsupported PQ scheme: ${String(pqScheme)}`);
+        }
+
         return this.readRequest(
-            options.confirmed ? 'solidityNode' : 'fullNode',
-            `wallet${options.confirmed ? 'solidity' : ''}/getcandelegatedmaxsize`,
+            confirmed ? 'solidityNode' : 'fullNode',
+            `wallet${confirmed ? 'solidity' : ''}/getcandelegatedmaxsize`,
             {
                 owner_address: toHex(address as Address),
                 type: resource === 'ENERGY' ? 1 : 0,
+                ...(resource === 'BANDWIDTH' && pqScheme !== undefined && { pq_scheme: pqScheme }),
             }
         );
     }
