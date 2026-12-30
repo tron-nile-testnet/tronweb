@@ -117,7 +117,7 @@
     "overrides": {
         "cross-spawn@^7": "7.1.2",
         "glob@^14": "14.0.7",
-        "minimatch": "11.0.10",
+        "minimatch": "11.0.31",
         "terser@^5": "5.51.4"
     },
     "author": {
